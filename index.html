@@ -1,0 +1,1002 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CHẠM TAY MAY MẮN</title>
+    
+    <!-- Thư viện CSS & JS -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css"/>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.5.1/mammoth.browser.min.js"></script>
+
+    <style>
+        :root {
+            --primary: #4a90e2;
+            --secondary: #f39c12;
+            --danger: #e74c3c;
+            --success: #2ecc71;
+            --dark: #2c3e50;
+            --light: #ecf0f1;
+            --glass-bg: rgba(255, 255, 255, 0.15);
+            --glass-border: rgba(255, 255, 255, 0.3);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #1a2a6c, #b21f1f, #fdbb2d);
+            background-size: 400% 400%;
+            animation: gradientBG 15s ease infinite;
+            color: #fff;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow-x: hidden;
+        }
+
+        @keyframes gradientBG {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        .shake-screen {
+            animation: shake 0.5s cubic-bezier(.36,.07,.19,.97) both;
+        }
+
+        @keyframes shake {
+            10%, 90% { transform: translate3d(-5px, 0, 0); }
+            20%, 80% { transform: translate3d(5px, 0, 0); }
+            30%, 50%, 70% { transform: translate3d(-10px, 0, 0); }
+            40%, 60% { transform: translate3d(10px, 0, 0); }
+        }
+
+        /* Header */
+        header {
+            background: rgba(0, 0, 0, 0.3);
+            backdrop-filter: blur(10px);
+            padding: 15px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid var(--glass-border);
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+            z-index: 10;
+        }
+
+        .title-area h1 {
+            font-size: 28px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            color: #ffd700;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+            margin-bottom: 5px;
+        }
+
+        .info-area {
+            font-size: 16px;
+            color: #ecf0f1;
+        }
+
+        .controls button {
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            color: white;
+            padding: 10px 15px;
+            border-radius: 8px;
+            cursor: pointer;
+            margin-left: 10px;
+            font-size: 16px;
+            transition: all 0.3s;
+            backdrop-filter: blur(5px);
+        }
+
+        .controls button:hover {
+            background: rgba(255, 255, 255, 0.3);
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+        }
+
+        /* Stats Bar */
+        .stats-container {
+            background: rgba(0, 0, 0, 0.4);
+            padding: 10px 20px;
+            display: flex;
+            justify-content: center;
+            gap: 25px;
+            border-bottom: 1px solid var(--glass-border);
+            flex-wrap: wrap;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            z-index: 9;
+        }
+        .stat-item {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 8px 15px;
+            border-radius: 20px;
+            font-size: 16px;
+            font-weight: bold;
+            backdrop-filter: blur(5px);
+            border: 1px solid rgba(255,255,255,0.2);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .stat-item.correct { color: var(--success); border-color: rgba(46, 204, 113, 0.5); }
+        .stat-item.wrong { color: var(--danger); border-color: rgba(231, 76, 60, 0.5); }
+        .stat-item.score { color: #ffd700; border-color: rgba(255, 215, 0, 0.5); text-shadow: 0 0 5px rgba(255,215,0,0.3); }
+
+        /* Game Board */
+        .board-container {
+            flex: 1;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .board {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            grid-template-rows: repeat(3, auto);
+            gap: 40px;
+            max-width: 1000px;
+            width: 100%;
+        }
+
+        /* Crystal Balls */
+        .ball-container {
+            aspect-ratio: 1;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            perspective: 1000px;
+        }
+
+        .crystal-ball {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            background: radial-gradient(circle at 30% 30%, rgba(255,255,255,0.9), rgba(255,255,255,0.4) 20%, rgba(255,255,255,0.1) 60%, rgba(0,0,0,0.5));
+            box-shadow: 
+                inset 0 0 20px rgba(255,255,255,0.5),
+                inset 10px 0 40px rgba(255,0,255,0.3),
+                inset -10px 0 40px rgba(0,255,255,0.3),
+                0 0 20px rgba(255,255,255,0.3),
+                0 10px 20px rgba(0,0,0,0.3);
+            cursor: pointer;
+            position: relative;
+            animation: float 4s ease-in-out infinite, glow 3s alternate infinite;
+            transition: transform 0.3s ease, opacity 0.5s ease;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .crystal-ball::after {
+            content: '';
+            position: absolute;
+            top: 15%;
+            left: 20%;
+            width: 30%;
+            height: 30%;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(255,255,255,0.8), rgba(255,255,255,0));
+            transform: rotate(-45deg);
+        }
+
+        .crystal-ball:hover {
+            transform: scale(1.15) translateY(-10px);
+            box-shadow: 
+                inset 0 0 20px rgba(255,255,255,0.8),
+                0 0 40px rgba(255,255,255,0.6);
+        }
+
+        .crystal-ball.popped {
+            transform: scale(0);
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .ball-number {
+            font-size: 32px;
+            font-weight: bold;
+            color: rgba(255, 255, 255, 0.8);
+            text-shadow: 0 2px 5px rgba(0,0,0,0.5);
+            z-index: 2;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-15px); }
+        }
+
+        @keyframes glow {
+            from { filter: drop-shadow(0 0 10px rgba(255,255,255,0.5)); }
+            to { filter: drop-shadow(0 0 25px rgba(255,255,255,0.9)); }
+        }
+
+        /* Settings Modal */
+        .modal-overlay {
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0,0,0,0.7);
+            backdrop-filter: blur(5px);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s ease;
+        }
+
+        .modal-overlay.active {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .modal-content {
+            background: #ffffff;
+            color: var(--dark);
+            width: 90%;
+            max-width: 900px;
+            max-height: 90vh;
+            border-radius: 15px;
+            overflow-y: auto;
+            padding: 25px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+            transform: translateY(-50px);
+            transition: all 0.3s ease;
+        }
+
+        .modal-overlay.active .modal-content {
+            transform: translateY(0);
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 2px solid #eee;
+            padding-bottom: 15px;
+            margin-bottom: 20px;
+        }
+
+        .modal-header h2 { color: var(--primary); }
+        .close-btn { background: none; border: none; font-size: 24px; cursor: pointer; color: #7f8c8d; }
+        .close-btn:hover { color: var(--danger); }
+
+        .form-group { margin-bottom: 15px; }
+        .form-group label { display: block; font-weight: bold; margin-bottom: 5px; }
+        .form-group input, .form-group select {
+            width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 5px; font-size: 16px;
+        }
+
+        .table-responsive { overflow-x: auto; margin-bottom: 20px; }
+        table { width: 100%; border-collapse: collapse; min-width: 800px; }
+        th, td { border: 1px solid #ddd; padding: 8px; text-align: left; }
+        th { background-color: var(--primary); color: white; }
+        td input { width: 100%; padding: 5px; border: 1px solid #eee; border-radius: 3px; }
+        td select { padding: 5px; width: 100%; border: 1px solid #eee; }
+
+        .modal-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+        .btn { padding: 10px 20px; border: none; border-radius: 5px; cursor: pointer; font-size: 16px; color: white; display: inline-flex; align-items: center; gap: 5px; transition: 0.2s; }
+        .btn-primary { background-color: var(--primary); }
+        .btn-primary:hover { background-color: #357abd; }
+        .btn-success { background-color: var(--success); }
+        .btn-success:hover { background-color: #27ae60; }
+        .btn-danger { background-color: var(--danger); }
+        .btn-danger:hover { background-color: #c0392b; }
+        
+        #file-upload { display: none; }
+
+        /* Custom SweetAlert for Quiz */
+        .swal-quiz-title { font-size: 22px !important; color: #2c3e50; margin-bottom: 20px; }
+        .quiz-options { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-top: 20px; }
+        .quiz-btn {
+            background: #f8f9fa; border: 2px solid #e9ecef; padding: 15px; border-radius: 10px;
+            font-size: 16px; cursor: pointer; transition: all 0.2s; text-align: left; color: #2c3e50; font-weight: 500;
+        }
+        .quiz-btn:hover { border-color: var(--primary); background: #e3f2fd; transform: scale(1.02); }
+        .quiz-btn.correct { background: var(--success); color: white; border-color: var(--success); }
+        .quiz-btn.wrong { background: var(--danger); color: white; border-color: var(--danger); }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .board { grid-template-columns: repeat(3, 1fr); gap: 20px; }
+            .crystal-ball { width: 90px; height: 90px; }
+            header { flex-direction: column; gap: 15px; text-align: center; }
+            .quiz-options { grid-template-columns: 1fr; }
+            .stats-container { gap: 10px; padding: 10px; }
+            .stat-item { font-size: 14px; padding: 5px 10px; }
+        }
+        @media (max-width: 480px) {
+            .board { grid-template-columns: repeat(2, 1fr); gap: 15px; }
+            .crystal-ball { width: 80px; height: 80px; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Audio Elements -->
+    <audio id="bgMusic" loop>
+        <source src="https://assets.mixkit.co/active_storage/sfx/135/135-preview.mp3" type="audio/mpeg">
+    </audio>
+    <audio id="sndClick" src="https://assets.mixkit.co/active_storage/sfx/2568/2568-preview.mp3"></audio>
+    <audio id="sndCorrect" src="https://assets.mixkit.co/active_storage/sfx/2000/2000-preview.mp3"></audio>
+    <audio id="sndWrong" src="https://assets.mixkit.co/active_storage/sfx/2955/2955-preview.mp3"></audio>
+    <audio id="sndLucky" src="https://assets.mixkit.co/active_storage/sfx/2003/2003-preview.mp3"></audio>
+    <audio id="sndBoom" src="https://assets.mixkit.co/active_storage/sfx/2771/2771-preview.mp3"></audio>
+
+    <header>
+        <div class="title-area">
+            <h1>🎯 Chạm Tay May Mắn</h1>
+            <div class="info-area">
+                <div style="margin-bottom: 5px;">
+                    <span id="display-subject">Môn học: Chưa chọn</span> | 
+                    <span id="display-lesson">Tên bài: Chưa nhập</span>
+                </div>
+                <div style="color: #ffd700; font-weight: bold; font-size: 16px;">
+                    <i class="fas fa-user-graduate"></i> <span id="display-player">Học sinh: Chưa nhập</span>
+                </div>
+            </div>
+        </div>
+        <div class="controls">
+            <button onclick="toggleMusic()" id="btn-music"><i class="fas fa-music"></i> Nhạc: Tắt</button>
+            <button onclick="newGameFlow()"><i class="fas fa-sync-alt"></i> Chơi mới</button>
+            <button onclick="openSettings()"><i class="fas fa-cog"></i> Cài đặt</button>
+        </div>
+    </header>
+
+    <div class="stats-container">
+        <div class="stat-item"><i class="fas fa-box-open"></i> Đã mở: <span id="stat-opened">0</span>/12</div>
+        <div class="stat-item correct"><i class="fas fa-check"></i> Đúng: <span id="stat-correct">0</span></div>
+        <div class="stat-item wrong"><i class="fas fa-times"></i> Sai: <span id="stat-wrong">0</span></div>
+        <div class="stat-item score"><i class="fas fa-star"></i> Điểm: <span id="stat-score">0</span> <span id="stat-bonus" style="display:none; color: var(--success); font-size: 0.8em; margin-left: 5px;">(+1 Bonus)</span></div>
+    </div>
+
+    <main class="board-container">
+        <div class="board" id="game-board">
+            <!-- Balls injected by JS -->
+        </div>
+    </main>
+
+    <!-- Player Info Modal -->
+    <div class="modal-overlay" id="player-modal" style="z-index: 2000;">
+        <div class="modal-content" style="max-width: 450px; text-align: center;">
+            <div style="background: var(--primary); color: white; padding: 20px; margin: -25px -25px 20px -25px; border-radius: 15px 15px 0 0;">
+                <h2 style="margin: 0; color: white;"><i class="fas fa-user-astronaut"></i> THÔNG TIN NGƯỜI CHƠI</h2>
+                <p style="font-size: 14px; margin-top: 5px; opacity: 0.9;">Vui lòng điền thông tin để bắt đầu</p>
+            </div>
+            
+            <div class="form-group" style="text-align: left;">
+                <label>Họ và tên học sinh:</label>
+                <input type="text" id="inp-player-name" placeholder="Ví dụ: Nguyễn Văn A..." style="font-size: 18px; padding: 12px;">
+            </div>
+            <div class="form-group" style="text-align: left;">
+                <label>Lớp:</label>
+                <input type="text" id="inp-player-class" placeholder="Ví dụ: 6A1..." style="font-size: 18px; padding: 12px;">
+            </div>
+            
+            <button class="btn btn-primary" onclick="startWithPlayer()" style="width: 100%; justify-content: center; font-size: 18px; padding: 15px; margin-top: 15px; background: #f39c12; border: none; font-weight: bold; color: white;">
+                <i class="fas fa-play-circle"></i> BẮT ĐẦU CHƠI NGAY
+            </button>
+            
+            <div style="margin-top: 20px;">
+                <button onclick="skipPlayerInfo()" style="background: none; border: none; color: #95a5a6; cursor: pointer; text-decoration: underline; font-size: 14px;">Bỏ qua (Dành cho giáo viên cài đặt)</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Settings Modal -->
+    <div class="modal-overlay" id="settings-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2><i class="fas fa-cogs"></i> Bảng Điều Khiển Giáo Viên</h2>
+                <button class="close-btn" onclick="closeSettings()"><i class="fas fa-times"></i></button>
+            </div>
+            
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+                <div class="form-group">
+                    <label>Môn học</label>
+                    <select id="inp-subject">
+                        <option value="Toán">Toán</option>
+                        <option value="Ngữ văn">Ngữ văn</option>
+                        <option value="Tiếng Anh">Tiếng Anh</option>
+                        <option value="KHTN">KHTN</option>
+                        <option value="Lịch sử">Lịch sử</option>
+                        <option value="Địa lí">Địa lí</option>
+                        <option value="Tin học">Tin học</option>
+                        <option value="Công nghệ">Công nghệ</option>
+                        <option value="GDCD">GDCD</option>
+                        <option value="Hoạt động trải nghiệm">Hoạt động trải nghiệm</option>
+                        <option value="Khác">Khác</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Tên bài học</label>
+                    <input type="text" id="inp-lesson" placeholder="VD: Khối lượng riêng">
+                </div>
+            </div>
+
+            <h3>Danh sách 8 câu hỏi</h3>
+            <p style="font-size: 13px; color: #666; margin-bottom: 10px;">Nhập trực tiếp hoặc tải lên từ file Word.</p>
+            
+            <div class="table-responsive">
+                <table id="questions-table">
+                    <thead>
+                        <tr>
+                            <th width="5%">STT</th>
+                            <th width="35%">Câu hỏi</th>
+                            <th width="12%">Đ/A A</th>
+                            <th width="12%">Đ/A B</th>
+                            <th width="12%">Đ/A C</th>
+                            <th width="12%">Đ/A D</th>
+                            <th width="12%">Đúng</th>
+                        </tr>
+                    </thead>
+                    <tbody id="questions-body">
+                        <!-- Rows injected by JS -->
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="modal-actions">
+                <button class="btn btn-primary" onclick="document.getElementById('file-upload').click()">
+                    <i class="fas fa-file-word"></i> Tải file Word (.docx)
+                </button>
+                <input type="file" id="file-upload" accept=".docx" onchange="handleWordUpload(event)">
+                
+                <button class="btn btn-success" onclick="saveSettings()">
+                    <i class="fas fa-save"></i> Lưu dữ liệu
+                </button>
+                
+                <button class="btn btn-danger" onclick="clearData()">
+                    <i class="fas fa-trash"></i> Xóa toàn bộ
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // --- DATA STRUCTURE & LOCAL STORAGE ---
+        const DEFAULT_DATA = {
+            subject: 'Khác',
+            lesson: 'Bài mới',
+            questions: Array.from({length: 8}, (_, i) => ({
+                q: `Câu hỏi số ${i + 1} chưa được thiết lập.`,
+                a: 'Đáp án A', b: 'Đáp án B', c: 'Đáp án C', d: 'Đáp án D', ans: 'A'
+            }))
+        };
+
+        let appData = JSON.parse(localStorage.getItem('chamTayMayManData')) || JSON.parse(JSON.stringify(DEFAULT_DATA));
+        let gameDeck = []; // Holds the shuffled array of 12 items
+        let isMusicPlaying = false;
+        
+        let stats = { opened: 0, correct: 0, wrong: 0, score: 0, bonusNext: false, lucky: 0, boom: 0 };
+        let currentPlayer = { name: '', className: '' };
+
+        // --- AUDIO FUNCTIONS ---
+        function playSound(id) {
+            const snd = document.getElementById(id);
+            if(snd) {
+                snd.currentTime = 0;
+                snd.play().catch(e => console.log('Audio play prevented by browser'));
+            }
+        }
+
+        function toggleMusic() {
+            const bgm = document.getElementById('bgMusic');
+            const btn = document.getElementById('btn-music');
+            if(isMusicPlaying) {
+                bgm.pause();
+                btn.innerHTML = '<i class="fas fa-music"></i> Nhạc: Tắt';
+            } else {
+                bgm.play().catch(e => {
+                    Swal.fire('Thông báo', 'Trình duyệt yêu cầu bạn tương tác với trang trước khi phát nhạc.', 'info');
+                });
+                btn.innerHTML = '<i class="fas fa-music"></i> Nhạc: Bật';
+            }
+            isMusicPlaying = !isMusicPlaying;
+        }
+
+        function updateHeader() {
+            document.getElementById('display-subject').innerText = `Môn học: ${appData.subject}`;
+            document.getElementById('display-lesson').innerText = `Tên bài: ${appData.lesson}`;
+        }
+
+        function updateStatsUI() {
+            document.getElementById('stat-opened').innerText = stats.opened;
+            document.getElementById('stat-correct').innerText = stats.correct;
+            document.getElementById('stat-wrong').innerText = stats.wrong;
+            document.getElementById('stat-score').innerText = stats.score;
+            document.getElementById('stat-bonus').style.display = stats.bonusNext ? 'inline' : 'none';
+        }
+
+        function newGameFlow() {
+            document.getElementById('player-modal').classList.add('active');
+            document.getElementById('inp-player-name').value = '';
+            document.getElementById('inp-player-class').value = '';
+            setTimeout(() => document.getElementById('inp-player-name').focus(), 100);
+        }
+
+        function startWithPlayer() {
+            const name = document.getElementById('inp-player-name').value.trim();
+            const className = document.getElementById('inp-player-class').value.trim();
+            
+            if (!name || !className) {
+                Swal.fire({
+                    icon: 'warning',
+                    title: 'Thiếu thông tin',
+                    text: 'Em vui lòng nhập đầy đủ Họ tên và Lớp nhé!',
+                    backdrop: `rgba(0,0,0,0.8)`
+                });
+                return;
+            }
+            
+            currentPlayer.name = name;
+            currentPlayer.className = className;
+            
+            document.getElementById('display-player').innerText = `Học sinh: ${name} - Lớp: ${className}`;
+            document.getElementById('player-modal').classList.remove('active');
+            
+            initGame();
+        }
+
+        function skipPlayerInfo() {
+            currentPlayer.name = 'Giáo viên';
+            currentPlayer.className = '';
+            document.getElementById('display-player').innerText = `Chế độ: Xem trước (Giáo viên)`;
+            document.getElementById('player-modal').classList.remove('active');
+            initGame();
+        }
+
+        function initGame() {
+            updateHeader();
+            stats = { opened: 0, correct: 0, wrong: 0, score: 0, bonusNext: false, lucky: 0, boom: 0 };
+            updateStatsUI();
+            
+            const board = document.getElementById('game-board');
+            board.innerHTML = '';
+
+            // Create Deck: 8 Questions (Q0-Q7), 2 Lucky (L), 2 Boom (B)
+            gameDeck = ['Q0', 'Q1', 'Q2', 'Q3', 'Q4', 'Q5', 'Q6', 'Q7', 'L', 'L', 'B', 'B'];
+            
+            // Shuffle Deck
+            for (let i = gameDeck.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [gameDeck[i], gameDeck[j]] = [gameDeck[j], gameDeck[i]];
+            }
+
+            // Render Balls (3 rows x 4 columns)
+            gameDeck.forEach((type, index) => {
+                const container = document.createElement('div');
+                container.className = 'ball-container animate__animated animate__zoomIn';
+                container.style.animationDelay = `${index * 0.05}s`;
+
+                const ball = document.createElement('div');
+                ball.className = 'crystal-ball';
+                
+                // Adjust colors slightly for variety based on index
+                const hue = (index * 30) % 360;
+                ball.style.boxShadow = `inset 0 0 20px rgba(255,255,255,0.5), inset 10px 0 40px hsl(${hue}, 100%, 50%), inset -10px 0 40px hsl(${(hue+180)%360}, 100%, 50%), 0 0 20px rgba(255,255,255,0.3), 0 10px 20px rgba(0,0,0,0.3)`;
+
+                const num = document.createElement('div');
+                num.className = 'ball-number';
+                num.innerText = index + 1;
+
+                ball.appendChild(num);
+                ball.onclick = () => handleBallClick(ball, type, index);
+                
+                container.appendChild(ball);
+                board.appendChild(container);
+            });
+        }
+
+        function handleBallClick(ballElement, type, index) {
+            playSound('sndClick');
+            
+            // Ball explosion effect
+            ballElement.classList.add('popped');
+            
+            // Small particle effect where the ball was
+            const rect = ballElement.getBoundingClientRect();
+            const x = (rect.left + rect.width / 2) / window.innerWidth;
+            const y = (rect.top + rect.height / 2) / window.innerHeight;
+            
+            confetti({
+                particleCount: 30,
+                spread: 50,
+                origin: { x, y },
+                colors: ['#ffffff', '#4a90e2', '#f39c12']
+            });
+
+            setTimeout(() => {
+                if (type.startsWith('Q')) {
+                    showQuestion(parseInt(type.substring(1)));
+                } else if (type === 'L') {
+                    showLucky();
+                } else if (type === 'B') {
+                    showBoom();
+                }
+            }, 300); // Wait for pop animation
+        }
+
+        function showQuestion(qIndex) {
+            stats.opened++;
+            updateStatsUI();
+            
+            const qData = appData.questions[qIndex];
+            
+            let htmlOptions = `
+                <div class="quiz-options">
+                    <button class="quiz-btn" id="btn-A" onclick="checkAnswer('${qData.ans}', 'A')"><b>A.</b> ${qData.a}</button>
+                    <button class="quiz-btn" id="btn-B" onclick="checkAnswer('${qData.ans}', 'B')"><b>B.</b> ${qData.b}</button>
+                    <button class="quiz-btn" id="btn-C" onclick="checkAnswer('${qData.ans}', 'C')"><b>C.</b> ${qData.c}</button>
+                    <button class="quiz-btn" id="btn-D" onclick="checkAnswer('${qData.ans}', 'D')"><b>D.</b> ${qData.d}</button>
+                </div>
+            `;
+
+            Swal.fire({
+                title: `<div class="swal-quiz-title">${qData.q}</div>`,
+                html: htmlOptions,
+                showConfirmButton: false,
+                showCloseButton: true,
+                width: '600px',
+                backdrop: `rgba(0,0,0,0.8)`,
+                allowOutsideClick: false
+            });
+        }
+
+        window.checkAnswer = function(correctAns, selectedAns) {
+            const btns = document.querySelectorAll('.quiz-btn');
+            btns.forEach(btn => btn.disabled = true); // Disable all buttons
+
+            const selectedBtn = document.getElementById(`btn-${selectedAns}`);
+            const correctBtn = document.getElementById(`btn-${correctAns}`);
+
+            if (selectedAns === correctAns) {
+                playSound('sndCorrect');
+                selectedBtn.classList.add('correct');
+                
+                stats.correct++;
+                let pts = 1;
+                let titleText = '✔ Chính xác!';
+                if (stats.bonusNext) {
+                    pts = 2; // Được cộng thêm 1 điểm nhờ trúng ô May mắn trước đó
+                    titleText = '✔ Chính xác! (+2 điểm nhờ May Mắn)';
+                    stats.bonusNext = false;
+                }
+                stats.score += pts;
+                updateStatsUI();
+
+                Swal.fire({
+                    icon: 'success',
+                    title: titleText,
+                    confirmButtonText: 'Đóng',
+                    confirmButtonColor: '#2ecc71',
+                    backdrop: `rgba(0,0,0,0.8)`
+                }).then(() => { checkGameOver(); });
+            } else {
+                playSound('sndWrong');
+                selectedBtn.classList.add('wrong');
+                correctBtn.classList.add('correct'); // Highlight correct answer
+                
+                stats.wrong++;
+                stats.bonusNext = false; // Nếu trả lời sai sẽ mất quyền lợi May Mắn
+                updateStatsUI();
+
+                Swal.fire({
+                    icon: 'error',
+                    title: '❌ Chưa đúng!',
+                    confirmButtonText: 'Đóng',
+                    confirmButtonColor: '#e74c3c',
+                    backdrop: `rgba(0,0,0,0.8)`
+                }).then(() => { checkGameOver(); });
+            }
+        };
+
+        function showLucky() {
+            playSound('sndLucky');
+            stats.opened++;
+            stats.lucky++;
+            stats.bonusNext = true;
+            updateStatsUI();
+            
+            confetti({
+                particleCount: 150,
+                spread: 100,
+                origin: { y: 0.6 },
+                zIndex: 9999
+            });
+
+            Swal.fire({
+                title: '🎉 MAY MẮN 🎉',
+                text: 'Em được cộng 1 điểm nếu trả lời đúng câu hỏi tiếp theo.',
+                imageUrl: 'https://cdn-icons-png.flaticon.com/512/5136/5136972.png',
+                imageWidth: 100,
+                imageHeight: 100,
+                confirmButtonText: 'Tuyệt vời!',
+                confirmButtonColor: '#f39c12',
+                backdrop: `rgba(0,0,0,0.8)`
+            }).then(() => { checkGameOver(); });
+        }
+
+        function showBoom() {
+            playSound('sndBoom');
+            
+            // Phân loại nội dung dựa vào số lượng quả Bùm đã mở
+            let boomMessage = '';
+            if (stats.boom === 0) {
+                boomMessage = 'Hãy gửi một lời chúc tốt đẹp đến các bạn trong lớp.';
+            } else {
+                boomMessage = 'Hãy đọc lại khái niệm khối lượng riêng với giọng hài hước.';
+            }
+
+            stats.opened++;
+            stats.boom++;
+            updateStatsUI();
+            document.body.classList.add('shake-screen');
+            setTimeout(() => document.body.classList.remove('shake-screen'), 500);
+
+            Swal.fire({
+                title: '💥 BÙM 💥',
+                text: boomMessage,
+                imageUrl: 'https://cdn-icons-png.flaticon.com/512/1702/1702137.png',
+                imageWidth: 100,
+                imageHeight: 100,
+                confirmButtonText: 'Chấp nhận thử thách!',
+                confirmButtonColor: '#e74c3c',
+                backdrop: `rgba(0,0,0,0.8)`
+            }).then(() => { checkGameOver(); });
+        }
+
+        function checkGameOver() {
+            if (stats.opened === 12) {
+                setTimeout(showSummary, 500); // Chờ nửa giây rồi mới hiện bảng tổng kết
+            }
+        }
+
+        function showSummary() {
+            let message = "";
+            let medalImg = "";
+            
+            // Logic đưa ra nhận xét tùy số câu đúng
+            if (stats.correct === 8) {
+                message = "Xuất sắc! Em là một ngôi sao sáng! Chúc mừng em đã hoàn thành bài một cách hoàn hảo!";
+                medalImg = "https://cdn-icons-png.flaticon.com/512/3176/3176294.png"; // Huy chương Vàng
+                playSound('sndLucky');
+                confetti({ particleCount: 300, spread: 150, origin: { y: 0.5 }, zIndex: 9999 });
+            } else if (stats.correct >= 5) {
+                message = "Rất giỏi! Em đã nắm vững bài học. Cố gắng phát huy nhé!";
+                medalImg = "https://cdn-icons-png.flaticon.com/512/3176/3176316.png"; // Huy chương Bạc
+                confetti({ particleCount: 100, spread: 100, origin: { y: 0.5 }, zIndex: 9999 });
+            } else if (stats.correct >= 3) {
+                message = "Khá tốt! Em đã rất nỗ lực, hãy ôn lại bài một chút để đạt điểm cao hơn vào lần sau nhé.";
+                medalImg = "https://cdn-icons-png.flaticon.com/512/3176/3176326.png"; // Huy chương Đồng
+            } else {
+                message = "Đừng buồn nhé! Hãy xem lại bài học để lần sau chinh phục được nhiều câu hỏi hơn. Thầy/Cô tin em sẽ làm được!";
+                medalImg = "https://cdn-icons-png.flaticon.com/512/4185/4185566.png"; // Cố gắng
+            }
+
+            let summaryHtml = `
+                <div style="text-align: left; font-size: 16px; line-height: 1.6; color: #2c3e50;">
+                    <div style="text-align: center; margin-bottom: 15px;">
+                        <img src="${medalImg}" width="80" height="80" alt="Medal" style="margin-bottom: 10px;" />
+                        <h3 style="color: #4a90e2; margin: 0;">${currentPlayer.name} - ${currentPlayer.className}</h3>
+                    </div>
+                    <div style="background: #f8f9fa; padding: 15px; border-radius: 10px; border: 1px solid #e9ecef;">
+                        <p><b><i class="fas fa-check-circle" style="color: #2ecc71;"></i> Số câu ĐÚNG:</b> <span style="font-size: 18px; color: #2ecc71; font-weight: bold;">${stats.correct}</span></p>
+                        <p><b><i class="fas fa-times-circle" style="color: #e74c3c;"></i> Số câu SAI:</b> <span style="font-size: 18px; color: #e74c3c; font-weight: bold;">${stats.wrong}</span></p>
+                        <p><b><i class="fas fa-gift" style="color: #f39c12;"></i> Quả cầu MAY MẮN:</b> <span style="font-weight: bold;">${stats.lucky}</span></p>
+                        <p><b><i class="fas fa-bomb" style="color: #8e44ad;"></i> Quả cầu BÙM:</b> <span style="font-weight: bold;">${stats.boom}</span></p>
+                        <hr style="border: 0; border-top: 1px dashed #ccc; margin: 15px 0;">
+                        <p style="font-size: 20px; text-align: center; margin: 0;">
+                            <b>TỔNG ĐIỂM: <span style="color: #e67e22; font-size: 28px;">${stats.score}</span></b>
+                        </p>
+                    </div>
+                    <div style="margin-top: 20px; padding: 15px; background: #e3f2fd; border-radius: 10px; border-left: 5px solid #4a90e2; font-style: italic; text-align: center;">
+                        "${message}"
+                    </div>
+                </div>
+            `;
+
+            Swal.fire({
+                title: '🏆 TỔNG KẾT TRÒ CHƠI 🏆',
+                html: summaryHtml,
+                confirmButtonText: '<i class="fas fa-sync-alt"></i> Chơi lượt mới',
+                confirmButtonColor: '#4a90e2',
+                showCancelButton: true,
+                cancelButtonText: 'Đóng',
+                cancelButtonColor: '#95a5a6',
+                backdrop: `rgba(0,0,0,0.85)`,
+                width: '500px',
+                allowOutsideClick: false
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    newGameFlow(); // Gọi lượt chơi mới và hỏi tên học sinh mới
+                }
+            });
+        }
+
+        // --- SETTINGS & WORD IMPORT ---
+        function openSettings() {
+            document.getElementById('settings-modal').classList.add('active');
+            
+            // Populate Form
+            document.getElementById('inp-subject').value = appData.subject;
+            document.getElementById('inp-lesson').value = appData.lesson;
+            
+            const tbody = document.getElementById('questions-body');
+            tbody.innerHTML = '';
+            
+            appData.questions.forEach((q, i) => {
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td>${i + 1}</td>
+                    <td><input type="text" id="q-${i}" value="${q.q.replace(/"/g, '&quot;')}"></td>
+                    <td><input type="text" id="a-${i}" value="${q.a.replace(/"/g, '&quot;')}"></td>
+                    <td><input type="text" id="b-${i}" value="${q.b.replace(/"/g, '&quot;')}"></td>
+                    <td><input type="text" id="c-${i}" value="${q.c.replace(/"/g, '&quot;')}"></td>
+                    <td><input type="text" id="d-${i}" value="${q.d.replace(/"/g, '&quot;')}"></td>
+                    <td>
+                        <select id="ans-${i}">
+                            <option value="A" ${q.ans === 'A' ? 'selected' : ''}>A</option>
+                            <option value="B" ${q.ans === 'B' ? 'selected' : ''}>B</option>
+                            <option value="C" ${q.ans === 'C' ? 'selected' : ''}>C</option>
+                            <option value="D" ${q.ans === 'D' ? 'selected' : ''}>D</option>
+                        </select>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        function closeSettings() {
+            document.getElementById('settings-modal').classList.remove('active');
+        }
+
+        function saveSettings() {
+            appData.subject = document.getElementById('inp-subject').value || 'Khác';
+            appData.lesson = document.getElementById('inp-lesson').value || 'Bài mới';
+            
+            for(let i = 0; i < 8; i++) {
+                appData.questions[i] = {
+                    q: document.getElementById(`q-${i}`).value,
+                    a: document.getElementById(`a-${i}`).value,
+                    b: document.getElementById(`b-${i}`).value,
+                    c: document.getElementById(`c-${i}`).value,
+                    d: document.getElementById(`d-${i}`).value,
+                    ans: document.getElementById(`ans-${i}`).value
+                };
+            }
+            
+            localStorage.setItem('chamTayMayManData', JSON.stringify(appData));
+            
+            Swal.fire({
+                icon: 'success',
+                title: 'Đã lưu thành công!',
+                toast: true,
+                position: 'top-end',
+                showConfirmButton: false,
+                timer: 2000
+            });
+            
+            updateHeader();
+        }
+
+        function clearData() {
+            Swal.fire({
+                title: 'Xóa toàn bộ dữ liệu?',
+                text: "Bạn sẽ mất toàn bộ câu hỏi đang có. Đưa về trạng thái mặc định.",
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonColor: '#e74c3c',
+                cancelButtonColor: '#95a5a6',
+                confirmButtonText: 'Đồng ý xóa',
+                cancelButtonText: 'Hủy'
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    appData = JSON.parse(JSON.stringify(DEFAULT_DATA));
+                    localStorage.setItem('chamTayMayManData', JSON.stringify(appData));
+                    openSettings(); // Refresh table
+                    // initGame() normally called by New Game flow anyway
+                    Swal.fire('Đã xóa!', 'Dữ liệu đã được làm mới.', 'success');
+                }
+            });
+        }
+
+        // Mammoth.js Word Processing
+        function handleWordUpload(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function(loadEvent) {
+                const arrayBuffer = loadEvent.target.result;
+                mammoth.extractRawText({arrayBuffer: arrayBuffer})
+                    .then(function(result) {
+                        const text = result.value;
+                        parseWordText(text);
+                    })
+                    .catch(function(err) {
+                        Swal.fire('Lỗi đọc file', err.message, 'error');
+                    });
+            };
+            reader.readAsArrayBuffer(file);
+            // Reset input so same file can be uploaded again if needed
+            event.target.value = ''; 
+        }
+
+        function parseWordText(text) {
+            try {
+                // Tách text theo từ khóa "Câu X:"
+                const blocks = text.split(/(?=(?:Câu|câu)\s*\d+\s*:)/);
+                let parsedQuestions = [];
+
+                blocks.forEach(block => {
+                    const cleanBlock = block.trim();
+                    if (!cleanBlock.toLowerCase().startsWith('câu')) return;
+
+                    const qMatch = cleanBlock.match(/(?:Câu|câu)\s*\d+\s*:(.*?)(?=A\.|A\s*\.)/is);
+                    const aMatch = cleanBlock.match(/A\s*\.(.*?)(?=B\.|B\s*\.)/is);
+                    const bMatch = cleanBlock.match(/B\s*\.(.*?)(?=C\.|C\s*\.)/is);
+                    const cMatch = cleanBlock.match(/C\s*\.(.*?)(?=D\.|D\s*\.)/is);
+                    const dMatch = cleanBlock.match(/D\s*\.(.*?)(?=Đáp án|đáp án)/is);
+                    const ansMatch = cleanBlock.match(/(?:Đáp án|đáp án)\s*:\s*([A-D])/i);
+
+                    if (qMatch && aMatch && bMatch && cMatch && dMatch && ansMatch) {
+                        parsedQuestions.push({
+                            q: qMatch[1].trim(),
+                            a: aMatch[1].trim(),
+                            b: bMatch[1].trim(),
+                            c: cMatch[1].trim(),
+                            d: dMatch[1].trim(),
+                            ans: ansMatch[1].toUpperCase()
+                        });
+                    }
+                });
+
+                if (parsedQuestions.length < 8) {
+                    Swal.fire('Lỗi định dạng', `Chỉ nhận diện được ${parsedQuestions.length}/8 câu. Vui lòng kiểm tra lại cấu trúc file Word (đảm bảo đủ A. B. C. D. và Đáp án: ).`, 'warning');
+                    return;
+                }
+
+                // Điền vào form với 8 câu đầu tiên
+                for(let i=0; i<8; i++) {
+                    document.getElementById(`q-${i}`).value = parsedQuestions[i].q;
+                    document.getElementById(`a-${i}`).value = parsedQuestions[i].a;
+                    document.getElementById(`b-${i}`).value = parsedQuestions[i].b;
+                    document.getElementById(`c-${i}`).value = parsedQuestions[i].c;
+                    document.getElementById(`d-${i}`).value = parsedQuestions[i].d;
+                    document.getElementById(`ans-${i}`).value = parsedQuestions[i].ans;
+                }
+
+                Swal.fire({
+                    icon: 'success',
+                    title: '✔ Đã nhập thành công',
+                    text: `Đã đọc được ${parsedQuestions.length} câu. Hãy bấm Lưu để áp dụng.`,
+                });
+
+            } catch (error) {
+                console.error(error);
+                Swal.fire('Lỗi xử lý', 'Không thể phân tích dữ liệu, vui lòng kiểm tra lại chuẩn định dạng file Word.', 'error');
+            }
+        }
+
+        // Initialize on load
+        window.onload = () => {
+            newGameFlow(); // Gọi màn hình bắt đầu nhập tên học sinh
+        };
+
+    </script>
+</body>
+</html>
